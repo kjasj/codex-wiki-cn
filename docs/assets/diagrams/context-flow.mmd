@@ -1,0 +1,20 @@
+flowchart TD
+    A["TurnContext<br/>cwd / permissions / mode / model / realtime"] --> B["Context updates"]
+    B --> C{"reference_context_item 存在?"}
+    C -->|"否"| D["全量初始上下文注入"]
+    C -->|"是"| E["差量上下文注入"]
+    D --> F["ContextManager.record_items"]
+    E --> F
+    F --> G["raw history"]
+    G --> H["for_prompt 规范化<br/>过滤 / 配对 / 去图片 / 截断输出"]
+    H --> I["模型输入"]
+    I --> J{"token 阈值触发?"}
+    J -->|"否"| K["继续 turn"]
+    J -->|"是"| L["compact 本地/远程生成 summary"]
+    L --> M["replacement_history<br/>summary + 用户消息 + 可选初始上下文"]
+    M --> N["advance AutoCompactWindow<br/>window_number + window_id"]
+    N --> G
+    K --> O{"new_context_window 请求?"}
+    O -->|"是"| P["start_new_context_window_if_requested"]
+    O -->|"否"| Q["保留当前窗口"]
+    P --> Q

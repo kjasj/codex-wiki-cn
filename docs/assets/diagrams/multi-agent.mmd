@@ -1,0 +1,17 @@
+flowchart TD
+    A["父线程模型调用 spawn_agent"] --> B["ToolRouter / ToolRegistry"]
+    B --> C["AgentControl.spawn_agent_internal"]
+    C --> D["解析 MultiAgentVersion<br/>检查深度和执行容量"]
+    D --> E{"V2 resident source?"}
+    E -->|"是"| F["V2Residency.reserve_slot<br/>容量满则 LRU 卸载"]
+    E -->|"否"| G["AgentRegistry.reserve_spawn_slot"]
+    F --> G
+    G --> H["继承 environments / exec policy / mode"]
+    H --> I{"fork mode?"}
+    I -->|"FullHistory / LastNTurns"| J["清洗 rollout<br/>保留边界和最终消息"]
+    I -->|"无"| K["spawn_new_thread_with_source"]
+    J --> K
+    K --> L["注册 agent metadata"]
+    L --> M["提交初始 Op / InterAgentCommunication"]
+    M --> N["子线程独立 Session + run_turn"]
+    N --> O["状态更新 / wait / send message / interrupt"]

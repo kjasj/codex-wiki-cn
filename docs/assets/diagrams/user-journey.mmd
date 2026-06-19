@@ -1,0 +1,18 @@
+flowchart TD
+    A["用户输入消息、命令或 slash command"] --> B["UI/宿主转换为 Op"]
+    B --> C["Submission<br/>id + op + trace"]
+    C --> D["CodexThread.submit"]
+    D --> E["Session 选择 SessionTask"]
+    E --> F["RegularTask 发 TurnStarted"]
+    F --> G["run_turn 准备上下文、skills、plugins、hooks"]
+    G --> H["Responses API 流式采样"]
+    H --> I{"模型输出类型"}
+    I -->|"assistant message"| J["记录消息并发送 EventMsg"]
+    I -->|"tool call"| K["ToolRouter 构造 ToolCall"]
+    K --> L["ToolRegistry + Harness 执行工具"]
+    L --> M["工具结果写回 history"]
+    M --> H
+    J --> N{"还有 pending input 或 hook continuation?"}
+    N -->|"是"| G
+    N -->|"否"| O["Turn stop hook / after-agent hook"]
+    O --> P["事件流更新 UI，rollout/state 持久化"]

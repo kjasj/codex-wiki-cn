@@ -1,0 +1,23 @@
+flowchart TD
+    A["用户或系统显式创建 /goal"] --> B["create_goal tool"]
+    B --> C["state DB<br/>thread_goals.insert"]
+    C --> D["GoalRuntimeHandle<br/>mark active goal"]
+    D --> E["TurnLifecycleContributor<br/>start/stop/abort/error"]
+    D --> F["TokenUsageContributor<br/>记录 token usage"]
+    D --> G["ToolLifecycleContributor<br/>tool finish 后结算"]
+    E --> H["GoalAccountingState<br/>token delta + wall clock"]
+    F --> H
+    G --> H
+    H --> I{"预算或错误状态?"}
+    I -->|"budget limited"| J["注入 budget_limit steering item"]
+    I -->|"turn error / usage limit"| K["状态转 blocked / usage_limited"]
+    I -->|"正常"| L["thread_goal_updated event"]
+    D --> M["Thread idle"]
+    M --> N["continue_if_idle"]
+    N --> O{"线程可自动 turn?"}
+    O -->|"否：忙 / Plan mode / pending trigger"| P["跳过本次续跑"]
+    O -->|"是"| Q["continuation_steering_item"]
+    Q --> R["try_start_turn_if_idle"]
+    R --> E
+    S["update_goal complete/blocked"] --> T["结算 active progress"]
+    T --> U["state DB 更新 terminal status"]

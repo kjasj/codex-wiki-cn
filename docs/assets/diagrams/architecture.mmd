@@ -1,0 +1,21 @@
+flowchart TD
+    User["用户 / IDE / 桌面 App / CLI"] --> Entry["入口层<br/>cli / tui / app-server"]
+    Entry --> Protocol["protocol<br/>Submission Queue / Event Queue"]
+    Protocol --> ThreadManager["ThreadManager<br/>创建/恢复/fork live thread"]
+    ThreadManager --> Thread["CodexThread<br/>线程级消息管道"]
+    Thread --> Session["Session<br/>任务互斥 + 状态 + 服务"]
+    Session --> Task["SessionTask<br/>regular / compact / review"]
+    Task --> Turn["run_turn<br/>agent loop"]
+    Turn --> Model["ModelClient<br/>Responses API stream"]
+    Model --> Turn
+    Turn --> ToolRouter["ToolRouter<br/>本轮工具规划与路由"]
+    ToolRouter --> Registry["ToolRegistry<br/>hook + lifecycle + dispatch"]
+    Registry --> Harness["ToolOrchestrator<br/>审批 + 沙箱 + 网络策略"]
+    Harness --> Tools["Shell / apply_patch / MCP / dynamic / extension tools"]
+    Session --> Context["ContextManager<br/>历史规范化 / token usage"]
+    Session --> Compact["Compaction<br/>本地/远程摘要替换"]
+    ThreadManager --> Extensions["ExtensionRegistry<br/>goal / mcp / plugins / skills"]
+    Extensions --> ToolRouter
+    Extensions --> Context
+    Session --> Store["rollout / thread-store / state DB"]
+    Store --> ThreadManager

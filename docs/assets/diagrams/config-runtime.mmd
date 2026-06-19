@@ -1,0 +1,17 @@
+flowchart TD
+    A["全局 config.toml"] --> M["merge_toml_values"]
+    B["项目 / profile / CLI overrides"] --> M
+    C["cloud/admin requirements"] --> R["compose_requirements"]
+    D["plugin / marketplace state"] --> P["PluginsManager"]
+    M --> E["ConfigLayerStack<br/>带来源信息"]
+    R --> F["ConfigRequirementsWithSources<br/>约束和策略"]
+    E --> G["ConfigBuilder / Config"]
+    F --> G
+    G --> H["PermissionProfileState<br/>Constrained resolved profile"]
+    G --> I["McpManager runtime_config"]
+    P --> I
+    G --> J["ThreadConfigSnapshot"]
+    H --> J
+    I --> K["TurnContext<br/>model + permissions + environments"]
+    J --> K
+    K --> L["run_turn / ToolOrchestrator"]

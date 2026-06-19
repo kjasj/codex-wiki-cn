@@ -1,0 +1,15 @@
+flowchart TD
+  RootSession["Root session startup"] --> Eligibility["Eligibility checks\nephemeral / feature / sub-agent / state DB"]
+  Eligibility --> RateLimit["Rate-limit guard"]
+  RateLimit --> Phase1["Phase 1 extraction\nclaim rollout jobs + parallel model calls"]
+  Phase1 --> DB["State DB\nstage-1 outputs"]
+  DB --> Phase2["Phase 2 global consolidation lock"]
+  Phase2 --> Workspace["Memory workspace\nraw_memories.md + rollout_summaries + git baseline"]
+  Workspace --> Diff["phase2_workspace_diff.md"]
+  Diff --> Agent["Sandboxed internal consolidation agent"]
+  Agent --> Workspace
+  Agent --> Baseline["Reset git baseline and mark job succeeded"]
+  SessionTree["Root-thread session tree"] --> Usage["TokenUsage"]
+  Usage --> Budget["Shared RolloutBudget\nweighted tokens"]
+  Budget -->|threshold crossed| Reminder["Developer context reminder"]
+  Reminder --> History["Conversation history"]

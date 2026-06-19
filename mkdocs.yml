@@ -1,0 +1,56 @@
+site_name: Codex 中文技术解读
+site_description: 面向开发者的 openai/codex 源码设计笔记
+site_url: ""
+repo_url: https://github.com/openai/codex
+repo_name: openai/codex
+
+theme:
+  name: readthedocs
+  locale: zh_CN
+  highlightjs: true
+  collapse_navigation: false
+  navigation_depth: 4
+
+nav:
+  - 首页: index.md
+  - 架构:
+      - 总览: architecture/overview.md
+      - 用户旅程: architecture/user-journey.md
+      - 协议与线程模型: architecture/protocol-and-threads.md
+      - App Server: architecture/app-server.md
+      - 配置运行时: architecture/config-runtime.md
+  - 核心设计:
+      - Agent Loop: design/agent-loop.md
+      - Harness Engineering: design/harness-engineering.md
+      - 上下文工程: design/context-engineering.md
+      - 权限、沙箱与网络: design/permissions-sandbox.md
+      - Hooks 生命周期: design/hooks.md
+      - Multi-Agent: design/multi-agent.md
+      - Realtime Conversation: design/realtime-conversation.md
+      - Guardian Review: design/guardian-review.md
+      - 记忆与预算: design/memory-and-budget.md
+      - 模型与执行环境: design/model-and-runtime.md
+      - Code Mode: design/code-mode.md
+      - 持久化与回放: design/persistence.md
+  - 扩展:
+      - 插件与 Skills: extensions/plugins-and-skills.md
+      - MCP 与工具暴露: extensions/mcp.md
+      - /goal 目标系统: extensions/goal.md
+  - 参考:
+      - Crate 目录: reference/crate-catalog.md
+      - 源码地图: reference/source-map.md
+      - 术语表: reference/glossary.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - toc:
+      permalink: true
+  - tables
+
+extra_css:
+  - stylesheets/extra.css
+
+exclude_docs: |
+  assets/diagrams/*.mmd

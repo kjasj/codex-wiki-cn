@@ -1,0 +1,21 @@
+flowchart TD
+    Start["run_turn 开始"] --> PreCompact["pre-sampling compact"]
+    PreCompact --> Context["记录上下文差量<br/>设置 reference_context_item"]
+    Context --> Inject["解析 skills/plugins/connectors<br/>生成注入项"]
+    Inject --> Hooks["session start hook<br/>pending input hook"]
+    Hooks --> BuildPrompt["clone_history().for_prompt"]
+    BuildPrompt --> Sample["run_sampling_request"]
+    Sample --> Parse{"解析 response item"}
+    Parse -->|"tool call"| ToolRuntime["ToolCallRuntime"]
+    ToolRuntime --> ToolResult["工具结果 ResponseInputItem"]
+    ToolResult --> Record["记录进 history"]
+    Record --> Follow{"需要 follow-up?"}
+    Parse -->|"assistant message"| Assistant["记录 assistant message"]
+    Assistant --> Follow
+    Follow -->|"模型需要继续"| BuildPrompt
+    Follow -->|"有 pending input"| Hooks
+    Follow -->|"token limit reached"| AutoCompact["run_auto_compact"]
+    AutoCompact --> BuildPrompt
+    Follow -->|"无 follow-up"| StopHook["turn stop hooks"]
+    StopHook -->|"要求继续"| Record
+    StopHook -->|"结束"| Done["返回最后 assistant message"]

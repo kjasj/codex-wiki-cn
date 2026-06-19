@@ -1,0 +1,15 @@
+flowchart TD
+  Client["Client / UI"] -->|start/audio/text/close ops| Session["Session handlers"]
+  Session --> Manager["RealtimeConversationManager"]
+  Manager --> Channels["Bounded channels\nAudio 256 / Text 64 / Handoff 64 / Events 256"]
+  Channels --> InputTask["Realtime input task\nselect! over local input, handoff output, server events"]
+  InputTask -->|websocket or WebRTC sideband| RealtimeAPI["Realtime API"]
+  RealtimeAPI -->|events| InputTask
+  InputTask --> Events["events_tx"]
+  Events --> Fanout["Fanout task"]
+  Fanout -->|RealtimeConversationRealtime events| Client
+  Fanout -->|HandoffRequested| AgentLoop["Background Codex agent loop"]
+  AgentLoop -->|handoff_out / handoff_complete| Manager
+  Manager --> Channels
+  RealtimeAPI -->|audio/text output| Client
+

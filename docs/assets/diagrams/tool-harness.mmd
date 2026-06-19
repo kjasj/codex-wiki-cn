@@ -1,0 +1,18 @@
+flowchart TD
+    A["模型输出 FunctionCall / CustomToolCall / ToolSearchCall"] --> B["ToolRouter.build_tool_call"]
+    B --> C["ToolCallRuntime<br/>并发锁 + 取消控制"]
+    C --> D["ToolRegistry.dispatch_any"]
+    D --> E{"工具存在且 payload 匹配?"}
+    E -->|"否"| F["返回模型可见失败"]
+    E -->|"是"| G["notify_tool_start"]
+    G --> H["PreToolUse hook<br/>阻止或改写输入"]
+    H --> I["Tool handler"]
+    I --> J["ToolOrchestrator<br/>审批 + 沙箱 + 网络 approval"]
+    J --> K{"沙箱执行成功?"}
+    K -->|"否，可升级"| L["二次审批/Guardian<br/>升级重试"]
+    L --> I
+    K -->|"否，不可升级"| F
+    K -->|"是"| M["ToolOutput"]
+    M --> N["PostToolUse hook<br/>阻止或替换结果"]
+    N --> O["notify_tool_finish<br/>telemetry + dispatch trace"]
+    O --> P["ResponseInputItem 写回模型历史"]
